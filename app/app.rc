@@ -1,0 +1,95 @@
+// Sources are UTF-8; tell rc.exe so, or non-ASCII strings get mangled.
+#pragma code_page(65001)
+
+#include "resource.h"
+#include <windows.h>
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+// ── Icon ──────────────────────────────────────────────────────────────────────
+// First icon resource is also the exe's icon in Explorer.
+IDI_APPICON ICON "app.ico"
+
+// ── String Table ──────────────────────────────────────────────────────────────
+STRINGTABLE
+BEGIN
+    IDS_APP_TITLE    "TaskbarGraphs"
+    IDS_TRAY_TOOLTIP "TaskbarGraphs — CPU & RAM"
+END
+
+// ── Settings Dialog ───────────────────────────────────────────────────────────
+IDD_SETTINGS DIALOGEX 0, 0, 295, 408
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_CAPTION | WS_SYSMENU
+CAPTION "TaskbarGraphs Settings"
+FONT 9, "Segoe UI"
+BEGIN
+    // ── General ──────────────────────────────────────────────────────────
+    GROUPBOX        "General",               -1,    7,   7, 281,  66
+    LTEXT           "Update interval:",      -1,   14,  22,  70,  10
+    COMBOBOX        IDC_INTERVAL_COMBO,       86,  20, 100,  80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "History duration:",     -1,   14,  38,  70,  10
+    COMBOBOX        IDC_HISTORY_COMBO,        86,  36, 100,  80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX    "Start with Windows",    IDC_AUTOSTART_CHECK,  14, 57, 120, 10
+    AUTOCHECKBOX    "Pause when locked",     IDC_PAUSE_LOCK_CHECK, 140, 57, 120, 10
+
+    // ── CPU Graph ─────────────────────────────────────────────────────────
+    GROUPBOX        "CPU Graph",             -1,    7,  78, 281,  64
+    LTEXT           "Width:",                -1,   14,  93,  35,  10
+    CONTROL         "", IDC_CPU_WIDTH_SLIDER, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 50, 91, 145, 18
+    LTEXT           "000 px",               IDC_CPU_WIDTH_STATIC, 199,  93, 40, 10
+    LTEXT           "Color:",                -1,   14, 111,  35,  10
+    PUSHBUTTON      "000000",               IDC_CPU_COLOR_BTN,     50, 109, 48, 13
+    AUTOCHECKBOX    "Gradient:",            IDC_CPU_GRADIENT_CHECK, 14, 129, 55, 10
+    PUSHBUTTON      "000000",               IDC_CPU_GC0_BTN,       71, 127, 48, 13
+    PUSHBUTTON      "000000",               IDC_CPU_GC1_BTN,      122, 127, 48, 13
+    PUSHBUTTON      "000000",               IDC_CPU_GC2_BTN,      173, 127, 48, 13
+    PUSHBUTTON      "000000",               IDC_CPU_GC3_BTN,      224, 127, 48, 13
+
+    // ── RAM Graph ─────────────────────────────────────────────────────────
+    GROUPBOX        "RAM Graph",             -1,    7, 147, 281,  82
+    LTEXT           "Width:",                -1,   14, 162,  35,  10
+    CONTROL         "", IDC_RAM_WIDTH_SLIDER, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 50, 160, 145, 18
+    LTEXT           "000 px",               IDC_RAM_WIDTH_STATIC, 199, 162, 40, 10
+    LTEXT           "Color:",                -1,   14, 180,  35,  10
+    PUSHBUTTON      "000000",               IDC_RAM_COLOR_BTN,     50, 178, 48, 13
+    LTEXT           "Pages/s:",              -1,  104, 180,  48,  10
+    PUSHBUTTON      "000000",               IDC_PF_COLOR_BTN,     154, 178, 48, 13
+    AUTOCHECKBOX    "Gradient:",            IDC_RAM_GRADIENT_CHECK, 14, 197, 55, 10
+    PUSHBUTTON      "000000",               IDC_RAM_GC0_BTN,       71, 195, 48, 13
+    PUSHBUTTON      "000000",               IDC_RAM_GC1_BTN,      122, 195, 48, 13
+    PUSHBUTTON      "000000",               IDC_RAM_GC2_BTN,      173, 195, 48, 13
+    PUSHBUTTON      "000000",               IDC_RAM_GC3_BTN,      224, 195, 48, 13
+
+    // ── Appearance ────────────────────────────────────────────────────────
+    GROUPBOX        "Appearance",            -1,    7, 234, 281,  62
+    LTEXT           "Fill alpha:",           -1,   14, 249,  45,  10
+    CONTROL         "", IDC_FILL_ALPHA_SLIDER, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 60, 247, 145, 18
+    LTEXT           "000%",                 IDC_FILL_ALPHA_STATIC, 209, 249, 30, 10
+    AUTOCHECKBOX    "Stacked layout",       IDC_STACKED_CHECK,      14, 265, 120, 10
+    AUTOCHECKBOX    "Smooth curves",        IDC_SMOOTH_CHECK,      140, 265, 120, 10
+    LTEXT           "Gap between graphs:",   -1,   14, 281,  75,  10
+    EDITTEXT        IDC_GRAPH_GAP_EDIT,       91, 279, 30,  13, ES_NUMBER
+    LTEXT           "px",                    -1,  125, 281,  15,  10
+
+    // ── Labels ────────────────────────────────────────────────────────────
+    GROUPBOX        "Labels",                -1,    7, 301, 281,  52
+    AUTOCHECKBOX    "Show label",           IDC_SHOW_LABEL_CHECK,   14, 316, 60, 10
+    LTEXT           "Font size:",            -1,   80, 316,  45,  10
+    EDITTEXT        IDC_LABEL_FONTSIZE_EDIT, 127, 314, 22,  13, ES_NUMBER
+    LTEXT           "Position:",             -1,  156, 316,  44,  10
+    COMBOBOX        IDC_LABEL_POS_COMBO,    202, 314, 78,  80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Color:",                -1,   14, 334,  35,  10
+    PUSHBUTTON      "FFFFFF",               IDC_LABEL_COLOR_BTN,    50, 332, 48, 13
+
+    // ── Taskbar ───────────────────────────────────────────────────────────
+    GROUPBOX        "Taskbar",               -1,    7, 358, 281,  30
+    LTEXT           "Right offset:",         -1,   14, 373,  60,  10
+    EDITTEXT        IDC_OFFSET_R_EDIT,        76, 371, 40,  13, ES_NUMBER
+    LTEXT           "Left offset:",          -1,  130, 373,  55,  10
+    EDITTEXT        IDC_OFFSET_L_EDIT,       187, 371, 40,  13, ES_NUMBER
+
+    // ── Buttons ───────────────────────────────────────────────────────────
+    PUSHBUTTON      "Apply",                IDC_APPLY_BTN,   102, 392, 50, 14
+    DEFPUSHBUTTON   "OK",                   IDC_OK_BTN,      156, 392, 50, 14
+    PUSHBUTTON      "Cancel",               IDC_CANCEL_BTN,  210, 392, 78, 14
+END

@@ -1,0 +1,63 @@
+# ── Build output ──────────────────────────────────────────────────────────────
+build/
+build-*/
+cmake-build-*/
+out/
+bin/
+obj/
+x64/
+x86/
+[Dd]ebug/
+[Rr]elease/
+RelWithDebInfo/
+MinSizeRel/
+
+# ── CMake ─────────────────────────────────────────────────────────────────────
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+CTestTestfile.cmake
+install_manifest.txt
+compile_commands.json
+_install/
+
+# ── Compiled artefacts ────────────────────────────────────────────────────────
+*.obj
+*.o
+*.lib
+*.a
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.res
+*.ipch
+
+# ── Runtime files written next to the exe ─────────────────────────────────────
+TaskbarGraphs.ini
+*.log
+
+# ── IDEs ──────────────────────────────────────────────────────────────────────
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+
+# ── Claude Code local settings ────────────────────────────────────────────────
+.claude/settings.local.json
+
+# ── OS / temp ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+*.bak
+*.swp

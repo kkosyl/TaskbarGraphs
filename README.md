@@ -1,0 +1,185 @@
+<div align="center">
+
+<img src="app/app.ico" alt="TaskbarGraphs icon" width="64" height="64">
+
+# TaskbarGraphs
+
+**Live CPU and RAM graphs drawn right on the Windows taskbar, next to the system tray.**
+
+A small native Win32/C++ app with no runtime dependencies.
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows)](#requirements)
+[![Language](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)](#building-from-source)
+[![Build](https://img.shields.io/badge/build-CMake-064F8C?logo=cmake)](#building-from-source)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+![TaskbarGraphs on the taskbar](docs/screenshots/taskbar.png)
+
+</div>
+
+## Table of contents
+
+- [About](#about)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+  - [Requirements](#requirements)
+  - [Building from source](#building-from-source)
+  - [Running](#running)
+- [Usage](#usage)
+  - [Tray menu](#tray-menu)
+  - [Command-line options](#command-line-options)
+- [Configuration](#configuration)
+  - [Settings file](#settings-file)
+  - [Logging](#logging)
+- [How it works](#how-it-works)
+- [Project structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+
+## About
+
+TaskbarGraphs puts a pair of compact, always-visible performance graphs on the taskbar, so you can see CPU load
+and memory pressure at a glance without opening Task Manager. It sits next to the notification area, follows the
+taskbar when its layout or DPI changes, and uses almost no resources itself.
+
+## Features
+
+- **CPU graph**: total processor time, read from the `\Processor Information(_Total)\% Processor Time` PDH counter.
+- **RAM graph**: physical memory in use, with a second series for **pages read/s** (`\Memory\Pages Read/sec`) that shows paging activity.
+- **Side-by-side or stacked layout**, with an adjustable width for each graph and a gap between them.
+- **Solid colours or a 4-step height gradient** for each graph, plus adjustable fill opacity and optional smoothed curves.
+- **Optional labels** (`CPU 20%`, `RAM 44%`) with your choice of font size, colour and corner.
+- **Configurable update interval and history length.**
+- **Follows the taskbar**: the graphs reposition when the taskbar layout or DPI changes, and come back if Explorer restarts.
+- **Pause when locked**, which stops sampling while the session is locked.
+- **Start with Windows** (optional).
+- **Dark-mode** Settings dialog and tray menu.
+- **Single instance**: launching it again does not start a second copy.
+- **Portable**: one statically linked `.exe`, no installer and no runtime to install.
+
+## Screenshots
+
+| Graphs close-up | Settings dialog |
+| :---: | :---: |
+| ![Close-up of the CPU and RAM graphs](docs/screenshots/graphs-zoom.png) | ![Settings dialog](docs/screenshots/settings.png) |
+
+## Getting started
+
+### Requirements
+
+- Windows 10 or 11 (x64)
+- Visual Studio 2022 with the *Desktop development with C++* workload, or the MSVC Build Tools
+- CMake 3.25 or newer
+
+### Building from source
+
+```powershell
+git clone <repository-url> TaskbarGraphs
+cd TaskbarGraphs
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+The executable is written to `build\Release\TaskbarGraphs.exe`. It links the CRT statically, so you can copy it
+anywhere and run it.
+
+### Running
+
+Start `TaskbarGraphs.exe`. The graphs appear on the taskbar next to the system tray, and a tray icon gives you access
+to the menu. To have it start automatically, turn on **Start with Windows** in Settings.
+
+## Usage
+
+### Tray menu
+
+Right-click the tray icon for:
+
+| Item | What it does |
+| --- | --- |
+| **Settings…** | Opens the Settings dialog. **Apply** previews your changes live; **Cancel** reverts them. |
+| **Pause / Resume** | Stops or restarts sampling. |
+| **Stacked Layout** | Switches between side-by-side and stacked graphs. |
+| **About** | Shows version information. |
+| **Exit** | Closes the app. |
+
+### Command-line options
+
+| Option | Description |
+| --- | --- |
+| `--settings` | If TaskbarGraphs is already running, opens its Settings dialog. |
+| `--startup` | Used by the *Start with Windows* registry entry. |
+
+## Configuration
+
+### Settings file
+
+Settings are saved to `TaskbarGraphs.ini` next to the executable. If that folder is not writable, they go to
+`%LOCALAPPDATA%\TaskbarGraphs\TaskbarGraphs.ini` instead.
+
+Everything in the file can be changed from the Settings dialog, so you normally do not need to edit it by hand.
+
+### Logging
+
+A log file, `TaskbarGraphs.log`, is written next to the `.ini`. Its verbosity is set by `LogLevel` in the
+`[Advanced]` section:
+
+| Value | Level |
+| :---: | --- |
+| `0` | None |
+| `1` | Error |
+| `2` | Warn (default) |
+| `3` | Info |
+| `4` | Debug |
+
+## How it works
+
+- **Sampling**: CPU and paging counters come from the Windows Performance Data Helper (PDH) API; memory usage comes
+  from `GlobalMemoryStatusEx`. Samples are kept in a fixed-size ring buffer.
+- **Drawing**: the graphs are rendered into a per-pixel-alpha layered window that sits over the taskbar.
+- **Tracking**: the app watches the taskbar and tray position, DPI changes and Explorer restarts, and repositions the
+  window to match.
+
+## Project structure
+
+```
+app/                Win32 application: entry point, tray icon, taskbar tracking,
+                    layered graph window, Settings dialog, dark mode, resources
+src/core/           Metrics sampling (PDH / GlobalMemoryStatusEx), ring-buffer
+                    history, INI settings, theme, logging
+src/render/         Area-graph renderer
+docs/screenshots/   Images used in this README
+CMakeLists.txt      Build definition
+```
+
+## Troubleshooting
+
+- **The graphs don't appear.** Check that the app is running (look for the tray icon). If Explorer was restarted,
+  give it a moment: the graphs come back automatically.
+- **Settings don't stick.** The folder next to the executable may be read-only; look for the file in
+  `%LOCALAPPDATA%\TaskbarGraphs\` instead.
+- **Something else is wrong.** Set `LogLevel=4` in the `[Advanced]` section of the `.ini`, restart the app and check
+  `TaskbarGraphs.log`. Please attach it when you open an issue.
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch for your change.
+2. Build and test it locally on Windows 10 or 11.
+3. Keep the code in the existing style (C++20, Win32 API, no extra runtime dependencies).
+4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
+
+For bugs or feature ideas, please open an issue first.
+
+## Acknowledgements
+
+TaskbarGraphs was inspired by the original **PerfGraph**, which used to be available from
+[codefromthe70s.org](http://www.codefromthe70s.org/). This project is an independent reimplementation for current
+versions of Windows; it shares no code with the original.
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
