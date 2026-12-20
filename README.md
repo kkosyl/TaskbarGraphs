@@ -8,6 +8,7 @@
 
 A small native Win32/C++ app with no runtime dependencies.
 
+[![Release](https://img.shields.io/github/v/release/kkosyl/TaskbarGraphs?include_prereleases&sort=semver)](https://github.com/kkosyl/TaskbarGraphs/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows)](#requirements)
 [![Language](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)](#building-from-source)
 [![Build](https://img.shields.io/badge/build-CMake-064F8C?logo=cmake)](#building-from-source)
@@ -23,6 +24,7 @@ A small native Win32/C++ app with no runtime dependencies.
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Getting started](#getting-started)
+  - [Download](#download)
   - [Requirements](#requirements)
   - [Building from source](#building-from-source)
   - [Running](#running)
@@ -44,6 +46,10 @@ A small native Win32/C++ app with no runtime dependencies.
 TaskbarGraphs puts a pair of compact, always-visible performance graphs on the taskbar, so you can see CPU load
 and memory pressure at a glance without opening Task Manager. It sits next to the notification area, follows the
 taskbar when its layout or DPI changes, and uses almost no resources itself.
+
+> [!NOTE]
+> TaskbarGraphs is in **pre-release** (0.x). It is in daily use but has not been tested widely yet, and settings may
+> still change before 1.0. See the [changelog](CHANGELOG.md) for what is in each version.
 
 ## Features
 
@@ -72,7 +78,17 @@ taskbar when its layout or DPI changes, and uses almost no resources itself.
 
 ## Getting started
 
+### Download
+
+Download `TaskbarGraphs-<version>-x64.zip` from the [Releases page](https://github.com/kkosyl/TaskbarGraphs/releases),
+extract it anywhere and run `TaskbarGraphs.exe`. It needs Windows 10 or 11 (x64) and nothing else.
+
+The exe is not code-signed, so Windows SmartScreen may warn the first time you run it; choose **More info → Run
+anyway** if you trust the download, or build it yourself as described below.
+
 ### Requirements
+
+To build from source:
 
 - Windows 10 or 11 (x64)
 - Visual Studio 2022 with the *Desktop development with C++* workload, or the MSVC Build Tools
@@ -81,7 +97,7 @@ taskbar when its layout or DPI changes, and uses almost no resources itself.
 ### Building from source
 
 ```powershell
-git clone <repository-url> TaskbarGraphs
+git clone https://github.com/kkosyl/TaskbarGraphs.git
 cd TaskbarGraphs
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
@@ -123,7 +139,7 @@ Right-click the tray icon for:
 | **Settings…** | Opens the Settings dialog. **Apply** previews your changes live; **Cancel** reverts them. |
 | **Pause / Resume** | Stops or restarts sampling. |
 | **Stacked Layout** | Switches between side-by-side and stacked graphs. |
-| **About** | Shows version information. |
+| **About** | Shows the version. |
 | **Exit** | Closes the app. |
 
 ### Command-line options
@@ -174,7 +190,9 @@ src/core/           Metrics sampling (PDH / GlobalMemoryStatusEx), ring-buffer
 src/render/         Area-graph renderer
 tests/              Unit tests (doctest) for src/
 docs/screenshots/   Images used in this README
-CMakeLists.txt      Build definition
+.github/workflows/  CI build and release packaging
+CMakeLists.txt      Build definition (the version number is set here)
+CHANGELOG.md        Changes in each release
 ```
 
 ## Troubleshooting
@@ -196,6 +214,16 @@ Contributions are welcome.
 4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
 
 For bugs or feature ideas, please open an issue first.
+
+### Releasing
+
+1. Set the new version in the `project()` call in `CMakeLists.txt`, and move the `[Unreleased]` entries in
+   [CHANGELOG.md](CHANGELOG.md) under a heading for that version.
+2. Commit, then tag the commit `v<version>` and push the branch and the tag, for example
+   `git tag v0.9.1` and `git push origin main v0.9.1`.
+3. The *Build* workflow builds and tests the tag, checks that it matches the version in `CMakeLists.txt`, and opens a
+   **draft** GitHub release with `TaskbarGraphs-<version>-x64.zip`, its SHA-256 checksum and the changelog notes.
+   0.x versions are marked as pre-releases. Review the draft and press **Publish release**.
 
 ## Acknowledgements
 

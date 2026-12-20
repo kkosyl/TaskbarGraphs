@@ -3,7 +3,9 @@ cmake_minimum_required(VERSION 3.25)
 # Must be set before the first target is defined to have any effect.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(TaskbarGraphs LANGUAGES CXX)
+# The one place the version is set: it feeds the exe's version resource and the
+# About box through the generated version.h. Release tags are v<this version>.
+project(TaskbarGraphs VERSION 0.9.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -45,7 +47,10 @@ add_executable(TaskbarGraphs WIN32
     app/app.manifest
 )
 
-target_include_directories(TaskbarGraphs PRIVATE src app)
+configure_file(app/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/version.h @ONLY)
+
+# The generated folder is also on app.rc's include path, for VERSIONINFO.
+target_include_directories(TaskbarGraphs PRIVATE src app ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 target_link_libraries(TaskbarGraphs PRIVATE common
     user32 gdi32 shell32 comdlg32 comctl32 advapi32 dwmapi uxtheme wtsapi32 pdh

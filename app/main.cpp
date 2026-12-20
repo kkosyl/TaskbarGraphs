@@ -20,6 +20,7 @@
 #include "SettingsDialog.h"
 #include "DarkMode.h"
 #include "resource.h"
+#include "version.h"
 #include "core/Metrics.h"
 #include "core/History.h"
 #include "core/Paging.h"
@@ -563,7 +564,12 @@ static void ShowContextMenu(HWND hwnd) noexcept {
         break;
     case IDM_ABOUT:
         ::MessageBoxW(hwnd,
-            L"TaskbarGraphs v1.0\nReal-time CPU & RAM graphs on your taskbar.\n\n"
+            L"TaskbarGraphs " TG_VERSION_WSTRING
+#if TG_VERSION_MAJOR == 0
+            L" (pre-release)"
+#endif
+            L"\n"
+            L"Real-time CPU & RAM graphs on your taskbar.\n\n"
             L"Right-click for options.",
             L"About TaskbarGraphs", MB_OK | MB_ICONINFORMATION);
         break;
