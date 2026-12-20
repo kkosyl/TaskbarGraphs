@@ -26,8 +26,12 @@ struct Settings {
     bool     ramGradient        = false;
     uint32_t ramGradColors[4]   = { 0x007060u, 0x00B294u, 0x00D0A8u, 0x40F0C0u };
 
-    // Pages read/s series color (2nd series in RAM graph)
+    // Paging series in the RAM graph: pages read/s and pages written/s,
+    // translucent areas drawn over the RAM area.
     uint32_t pagesReadColor     = 0xD46000u;
+    uint32_t pagesWrittenColor  = 0xB146C2u;
+    bool     showPagesRead      = true;
+    bool     showPagesWritten   = true;
 
     bool     smoothGraph        = false;
 
@@ -50,4 +54,12 @@ namespace SettingsIO {
     void Load(Settings& s) noexcept;
     void Save(const Settings& s) noexcept;
     const wchar_t* IniPath() noexcept;
+
+    // Use this absolute path instead of resolving one next to the exe or in
+    // %LOCALAPPDATA%; nullptr or an empty string goes back to resolving it.
+    // A relative path (which the profile API would resolve inside %WINDIR%) or
+    // one of MAX_PATH characters or more is rejected: the call returns false and
+    // the current path is kept. Used by the tests so they never touch the real
+    // settings file.
+    [[nodiscard]] bool SetIniPath(const wchar_t* path) noexcept;
 }

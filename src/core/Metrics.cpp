@@ -7,15 +7,18 @@
 #include <algorithm>
 
 static constexpr wchar_t kPdhCpuPath[]   = L"\\Processor Information(_Total)\\% Processor Time";
-static constexpr wchar_t kPdhPagesPath[] = L"\\Memory\\Pages Read/sec";
-static constexpr float   kPagesReadMax   = 1000.f;
+// Pages Input/sec and Pages Output/sec count pages, not I/O operations
+// (Page Reads/sec and Page Writes/sec), so they read as "pages read/written".
+static constexpr wchar_t kPdhPagesInPath[]  = L"\\Memory\\Pages Input/sec";
+static constexpr wchar_t kPdhPagesOutPath[] = L"\\Memory\\Pages Output/sec";
 
 static bool         s_usePdh        = false;
 static PDH_HQUERY   s_pdhCpuQuery   = nullptr;
 static PDH_HCOUNTER s_pdhCpuCounter = nullptr;
 
-static PDH_HQUERY   s_pdhMemQuery    = nullptr;
-static PDH_HCOUNTER s_pdhPagesCounter = nullptr;
+static PDH_HQUERY   s_pdhMemQuery         = nullptr;
+static PDH_HCOUNTER s_pdhPagesInCounter   = nullptr;
+static PDH_HCOUNTER s_pdhPagesOutCounter  = nullptr;
 
 static ULARGE_INTEGER s_prevIdle{}, s_prevKernel{}, s_prevUser{};
 
@@ -43,13 +46,31 @@ void Metrics::Init() noexcept {
         }
     }
 
-    // Always init pages read/sec via PDH
-    if (PdhOpenQueryW(nullptr, 0, &s_pdhMemQuery) == ERROR_SUCCESS &&
-        PdhAddEnglishCounterW(s_pdhMemQuery, kPdhPagesPath, 0, &s_pdhPagesCounter) == ERROR_SUCCESS) {
-        PdhCollectQueryData(s_pdhMemQuery);
+    // Paging counters share one query. Each is added on its own so a missing
+    // counter only loses its own series.
+    PDH_STATUS st = PdhOpenQueryW(nullptr, 0, &s_pdhMemQuery);
+    if (st == ERROR_SUCCESS) {
+        st = PdhAddEnglishCounterW(s_pdhMemQuery, kPdhPagesInPath, 0, &s_pdhPagesInCounter);
+        if (st != ERROR_SUCCESS) {
+            s_pdhPagesInCounter = nullptr;
+            LOG_WARN("Metrics: cannot add Pages Input/sec counter (PDH 0x%08lX)", static_cast<unsigned long>(st));
+        }
+        st = PdhAddEnglishCounterW(s_pdhMemQuery, kPdhPagesOutPath, 0, &s_pdhPagesOutCounter);
+        if (st != ERROR_SUCCESS) {
+            s_pdhPagesOutCounter = nullptr;
+            LOG_WARN("Metrics: cannot add Pages Output/sec counter (PDH 0x%08lX)", static_cast<unsigned long>(st));
+        }
+        if (s_pdhPagesInCounter || s_pdhPagesOutCounter) {
+            PdhCollectQueryData(s_pdhMemQuery);   // rate counters need a first sample
+            LOG_INFO("Metrics: paging counters ready (read=%d written=%d)",
+                     s_pdhPagesInCounter ? 1 : 0, s_pdhPagesOutCounter ? 1 : 0);
+        } else {
+            PdhCloseQuery(s_pdhMemQuery);
+            s_pdhMemQuery = nullptr;
+        }
     } else {
-        if (s_pdhMemQuery) { PdhCloseQuery(s_pdhMemQuery); s_pdhMemQuery = nullptr; }
-        s_pdhPagesCounter = nullptr;
+        s_pdhMemQuery = nullptr;
+        LOG_WARN("Metrics: cannot open PDH query for paging (PDH 0x%08lX)", static_cast<unsigned long>(st));
     }
 
     FILETIME idle, kernel, user;
@@ -91,6 +112,14 @@ static float SampleCpuPdh() noexcept {
     return std::clamp(static_cast<float>(val.doubleValue / 100.0), 0.f, 1.f);
 }
 
+static float ReadRate(PDH_HCOUNTER counter) noexcept {
+    if (!counter) return 0.f;
+    PDH_FMT_COUNTERVALUE val{};
+    if (PdhGetFormattedCounterValue(counter, PDH_FMT_DOUBLE, nullptr, &val) != ERROR_SUCCESS)
+        return 0.f;
+    return std::max(0.f, static_cast<float>(val.doubleValue));
+}
+
 SystemMetrics Metrics::Sample() noexcept {
     SystemMetrics m{};
 
@@ -103,11 +132,9 @@ SystemMetrics Metrics::Sample() noexcept {
             static_cast<float>(physUsed) / static_cast<float>(ms.ullTotalPhys), 0.f, 1.f);
     }
 
-    if (s_pdhMemQuery && s_pdhPagesCounter) {
-        PdhCollectQueryData(s_pdhMemQuery);
-        PDH_FMT_COUNTERVALUE val{};
-        if (PdhGetFormattedCounterValue(s_pdhPagesCounter, PDH_FMT_DOUBLE, nullptr, &val) == ERROR_SUCCESS)
-            m.pagesRead = std::clamp(static_cast<float>(val.doubleValue / kPagesReadMax), 0.f, 1.f);
+    if (s_pdhMemQuery && PdhCollectQueryData(s_pdhMemQuery) == ERROR_SUCCESS) {
+        m.pagesReadPerSec    = ReadRate(s_pdhPagesInCounter);
+        m.pagesWrittenPerSec = ReadRate(s_pdhPagesOutCounter);
     }
 
     return m;

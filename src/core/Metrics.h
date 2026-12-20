@@ -2,9 +2,10 @@
 #include <cstdint>
 
 struct SystemMetrics {
-    float cpu;      // 0.0 – 1.0
-    float ram;      // 0.0 – 1.0  (physical RAM in use)
-    float pagesRead; // 0.0 – 1.0  (pages read/sec, normalized to ~1000 pages/s)
+    float cpu;                 // 0.0 – 1.0
+    float ram;                 // 0.0 – 1.0  (physical RAM in use)
+    float pagesReadPerSec;     // raw pages/s read from disk to resolve faults (>= 0)
+    float pagesWrittenPerSec;  // raw pages/s written to disk to free memory   (>= 0)
 };
 
 namespace Metrics {

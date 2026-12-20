@@ -29,6 +29,9 @@
 #define IDC_RAM_GC1_BTN         227
 #define IDC_RAM_GC2_BTN         228
 #define IDC_RAM_GC3_BTN         229
+#define IDC_PF_READ_CHECK       238
+#define IDC_PF_WRITE_CHECK      239
+#define IDC_PF_WRITE_COLOR_BTN  240
 
 // ── Appearance group ──────────────────────────────────────────────────────────────────────────────
 #define IDC_FILL_ALPHA_SLIDER   230

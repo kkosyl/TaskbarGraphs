@@ -32,6 +32,7 @@ add_library(common STATIC
     src/render/AreaRenderer.cpp
 )
 target_include_directories(common PUBLIC src)
+target_link_libraries(common PUBLIC user32 gdi32 shell32 advapi32 pdh)
 
 # ── Main executable ───────────────────────────────────────────────────────────
 add_executable(TaskbarGraphs WIN32
@@ -54,3 +55,42 @@ set_target_properties(TaskbarGraphs PROPERTIES
     WIN32_EXECUTABLE TRUE
     OUTPUT_NAME "TaskbarGraphs"
 )
+
+# ── Tests ─────────────────────────────────────────────────────────────────────
+# Unit tests for the `common` library. Off by default so building the app needs
+# neither git nor a network connection; configure with -DTASKBARGRAPHS_BUILD_TESTS=ON
+# to build them. doctest is downloaded on first configure; to use a local copy
+# instead, pass -DFETCHCONTENT_SOURCE_DIR_DOCTEST=<path to a doctest checkout>.
+option(TASKBARGRAPHS_BUILD_TESTS "Build the unit tests (downloads doctest)" OFF)
+
+if(TASKBARGRAPHS_BUILD_TESTS)
+    enable_testing()
+
+    # doctest is header-only; only its header directory and test-discovery
+    # script are used, so its own CMakeLists.txt is skipped (SOURCE_SUBDIR
+    # points at a folder without one).
+    include(FetchContent)
+    FetchContent_Declare(doctest
+        GIT_REPOSITORY https://github.com/doctest/doctest.git
+        GIT_TAG        v2.4.11
+        GIT_SHALLOW    TRUE
+        SOURCE_SUBDIR  doctest-headers-only
+    )
+    FetchContent_MakeAvailable(doctest)
+
+    add_executable(TaskbarGraphsTests
+        tests/main.cpp
+        tests/HistoryTests.cpp
+        tests/ThemeTests.cpp
+        tests/AreaRendererTests.cpp
+        tests/SettingsTests.cpp
+        tests/PagingTests.cpp
+    )
+    target_include_directories(TaskbarGraphsTests PRIVATE ${doctest_SOURCE_DIR})
+    target_link_libraries(TaskbarGraphsTests PRIVATE common)
+
+    # One CTest test per doctest test case, listed by running the test
+    # executable after each build.
+    include(${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake)
+    doctest_discover_tests(TaskbarGraphsTests)
+endif()

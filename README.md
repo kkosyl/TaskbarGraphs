@@ -47,8 +47,12 @@ taskbar when its layout or DPI changes, and uses almost no resources itself.
 
 ## Features
 
-- **CPU graph**: total processor time, read from the `\Processor Information(_Total)\% Processor Time` PDH counter.
-- **RAM graph**: physical memory in use, with a second series for **pages read/s** (`\Memory\Pages Read/sec`) that shows paging activity.
+- **CPU graph**: total processor time, from `GetSystemTimes` (or the `\Processor Information(_Total)\% Processor Time`
+  PDH counter on machines with more than 64 logical processors).
+- **RAM graph**: physical memory in use, overlaid with two paging series, **pages read/s** (`\Memory\Pages Input/sec`)
+  and **pages written/s** (`\Memory\Pages Output/sec`). They are drawn as translucent areas over the RAM area,
+  on a fixed scale of 0–10,000 pages/s (~40 MB/s), so light background paging stays a sliver near the bottom and
+  heavier paging clamps at full height. Each has its own colour and on/off switch.
 - **Side-by-side or stacked layout**, with an adjustable width for each graph and a gap between them.
 - **Solid colours or a 4-step height gradient** for each graph, plus adjustable fill opacity and optional smoothed curves.
 - **Optional labels** (`CPU 20%`, `RAM 44%`) with your choice of font size, colour and corner.
@@ -85,6 +89,23 @@ cmake --build build --config Release
 
 The executable is written to `build\Release\TaskbarGraphs.exe`. It links the CRT statically, so you can copy it
 anywhere and run it.
+
+### Running the tests
+
+The unit tests cover the history buffers, colour helpers, graph renderer, paging scale and settings file. They
+are off by default; turning them on downloads [doctest](https://github.com/doctest/doctest) the first time you
+configure (git and a network connection are needed once). To use a doctest checkout you already have, also pass
+`-DFETCHCONTENT_SOURCE_DIR_DOCTEST=<path>`.
+
+```powershell
+cmake -S . -B build -DTASKBARGRAPHS_BUILD_TESTS=ON
+cmake --build build --config Release --target TaskbarGraphsTests
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Each test case shows up as its own CTest test. Building only the `TaskbarGraphsTests` target leaves the app alone, so
+this works while TaskbarGraphs is running. The tests never read or write your real `TaskbarGraphs.ini`; they use
+scratch files in `%TEMP%`.
 
 ### Running
 
@@ -136,8 +157,9 @@ A log file, `TaskbarGraphs.log`, is written next to the `.ini`. Its verbosity is
 
 ## How it works
 
-- **Sampling**: CPU and paging counters come from the Windows Performance Data Helper (PDH) API; memory usage comes
-  from `GlobalMemoryStatusEx`. Samples are kept in a fixed-size ring buffer.
+- **Sampling**: CPU load comes from `GetSystemTimes` (PDH above 64 processors), paging rates from the Windows
+  Performance Data Helper (PDH) API, and memory usage from `GlobalMemoryStatusEx`. Samples are kept in fixed-size
+  ring buffers.
 - **Drawing**: the graphs are rendered into a per-pixel-alpha layered window that sits over the taskbar.
 - **Tracking**: the app watches the taskbar and tray position, DPI changes and Explorer restarts, and repositions the
   window to match.
@@ -148,8 +170,9 @@ A log file, `TaskbarGraphs.log`, is written next to the `.ini`. Its verbosity is
 app/                Win32 application: entry point, tray icon, taskbar tracking,
                     layered graph window, Settings dialog, dark mode, resources
 src/core/           Metrics sampling (PDH / GlobalMemoryStatusEx), ring-buffer
-                    history, INI settings, theme, logging
+                    history, paging scale, INI settings, theme, logging
 src/render/         Area-graph renderer
+tests/              Unit tests (doctest) for src/
 docs/screenshots/   Images used in this README
 CMakeLists.txt      Build definition
 ```

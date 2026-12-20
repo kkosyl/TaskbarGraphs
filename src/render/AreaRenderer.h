@@ -9,13 +9,16 @@ namespace Render {
 void ClearHittable(uint32_t* dst, int stride, int w, int h) noexcept;
 
 // gradColors parameter removed; gradient is auto-derived from fillArgb when gradientEnabled.
+// blendOver: composite each pixel source-over onto what is already in dst instead
+// of overwriting it, so a translucent series lets the one beneath show through.
 void AreaChart(uint32_t* dst, int stride, int w, int h,
                const History& hist,
                uint32_t lineArgb, uint8_t lineAlpha,
                uint32_t fillArgb, uint8_t fillAlpha,
                bool gradientEnabled = false,
                bool smoothEnabled   = false,
-               bool clearFirst      = true) noexcept;
+               bool clearFirst      = true,
+               bool blendOver       = false) noexcept;
 
 // Render a GDI text label into a premultiplied BGRA sub-region.
 //   color: 0x00RRGGBB; fontSizePt: approximate point size.

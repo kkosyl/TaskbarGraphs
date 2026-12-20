@@ -104,7 +104,10 @@ static void PopulateDialog(HWND hDlg, const Settings& s) noexcept {
 
     // RAM colors
     SetColorBtn(hDlg, IDC_RAM_COLOR_BTN, s.ramColor);
-    SetColorBtn(hDlg, IDC_PF_COLOR_BTN,  s.pagesReadColor);
+    SetColorBtn(hDlg, IDC_PF_COLOR_BTN,       s.pagesReadColor);
+    SetColorBtn(hDlg, IDC_PF_WRITE_COLOR_BTN, s.pagesWrittenColor);
+    ::CheckDlgButton(hDlg, IDC_PF_READ_CHECK,  s.showPagesRead    ? BST_CHECKED : BST_UNCHECKED);
+    ::CheckDlgButton(hDlg, IDC_PF_WRITE_CHECK, s.showPagesWritten ? BST_CHECKED : BST_UNCHECKED);
     ::CheckDlgButton(hDlg, IDC_RAM_GRADIENT_CHECK, s.ramGradient ? BST_CHECKED : BST_UNCHECKED);
     // Gradient color buttons are not shown; gradient is auto-derived from the main color
     ::ShowWindow(::GetDlgItem(hDlg, IDC_RAM_GC0_BTN), SW_HIDE);
@@ -161,7 +164,10 @@ static void ReadDialog(HWND hDlg, Settings& s) noexcept {
     s.ramWidthLogical = std::clamp(
         static_cast<int>(::SendDlgItemMessageW(hDlg, IDC_RAM_WIDTH_SLIDER, TBM_GETPOS, 0, 0)), 20, 400);
     s.ramColor       = GetColorBtn(hDlg, IDC_RAM_COLOR_BTN);
-    s.pagesReadColor = GetColorBtn(hDlg, IDC_PF_COLOR_BTN);
+    s.pagesReadColor    = GetColorBtn(hDlg, IDC_PF_COLOR_BTN);
+    s.pagesWrittenColor = GetColorBtn(hDlg, IDC_PF_WRITE_COLOR_BTN);
+    s.showPagesRead     = ::IsDlgButtonChecked(hDlg, IDC_PF_READ_CHECK)  == BST_CHECKED;
+    s.showPagesWritten  = ::IsDlgButtonChecked(hDlg, IDC_PF_WRITE_CHECK) == BST_CHECKED;
     s.ramGradient    = ::IsDlgButtonChecked(hDlg, IDC_RAM_GRADIENT_CHECK) == BST_CHECKED;
 
     {
@@ -264,6 +270,11 @@ static INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPAR
         case IDC_PF_COLOR_BTN: {
             uint32_t c = PickColor(hDlg, GetColorBtn(hDlg, IDC_PF_COLOR_BTN));
             SetColorBtn(hDlg, IDC_PF_COLOR_BTN, c);
+            return TRUE;
+        }
+        case IDC_PF_WRITE_COLOR_BTN: {
+            uint32_t c = PickColor(hDlg, GetColorBtn(hDlg, IDC_PF_WRITE_COLOR_BTN));
+            SetColorBtn(hDlg, IDC_PF_WRITE_COLOR_BTN, c);
             return TRUE;
         }
         case IDC_LABEL_COLOR_BTN: {

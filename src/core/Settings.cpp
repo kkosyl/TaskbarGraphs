@@ -5,8 +5,10 @@
 #include <shlobj.h>
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 #include <cwchar>
+#include <cwctype>
 
 static wchar_t s_iniPath[MAX_PATH] = {};
 
@@ -44,14 +46,21 @@ static int      ReadInt  (const wchar_t* sec, const wchar_t* key, int def) noexc
 static float    ReadFloat(const wchar_t* sec, const wchar_t* key, float def) noexcept {
     wchar_t buf[64]{};
     ::GetPrivateProfileStringW(sec, key, L"", buf, 64, s_iniPath);
-    if (buf[0] == L'\0') return def;
-    return static_cast<float>(_wtof(buf));
+    // A value that isn't a finite number keeps the default rather than reading
+    // as 0 (an invisible fill) or NaN (which std::clamp lets through).
+    wchar_t* end = nullptr;
+    const double v = wcstod(buf, &end);
+    if (end == buf || !std::isfinite(v)) return def;
+    return static_cast<float>(v);
 }
 static uint32_t ReadColor(const wchar_t* sec, const wchar_t* key, uint32_t def) noexcept {
     wchar_t buf[32]{};
     ::GetPrivateProfileStringW(sec, key, L"", buf, 32, s_iniPath);
-    if (buf[0] == L'\0') return def;
-    return static_cast<uint32_t>(wcstoul(buf, nullptr, 16));
+    // A value that isn't hex keeps the default rather than reading as black.
+    wchar_t* end = nullptr;
+    const unsigned long v = wcstoul(buf, &end, 16);
+    if (end == buf) return def;
+    return static_cast<uint32_t>(v);
 }
 
 static void WriteInt  (const wchar_t* sec, const wchar_t* key, int v) noexcept {
@@ -100,7 +109,10 @@ void SettingsIO::Load(Settings& s) noexcept {
     s.ramGradColors[2] = ReadColor(L"Appearance", L"RamGradCol2", 0x00D0A8u);
     s.ramGradColors[3] = ReadColor(L"Appearance", L"RamGradCol3", 0x40F0C0u);
 
-    s.pagesReadColor = ReadColor(L"Appearance", L"PagesReadColor", ReadColor(L"Appearance", L"PageFileColor", 0xD46000u));
+    s.pagesReadColor    = ReadColor(L"Appearance", L"PagesReadColor", ReadColor(L"Appearance", L"PageFileColor", 0xD46000u));
+    s.pagesWrittenColor = ReadColor(L"Appearance", L"PagesWrittenColor", 0xB146C2u);
+    s.showPagesRead     = ReadInt  (L"Appearance", L"ShowPagesRead",    1) != 0;
+    s.showPagesWritten  = ReadInt  (L"Appearance", L"ShowPagesWritten", 1) != 0;
     s.smoothGraph   = ReadInt  (L"Appearance", L"SmoothGraph", 0) != 0;
 
     s.showLabel     = ReadInt  (L"Labels", L"ShowLabel",   0) != 0;
@@ -143,7 +155,10 @@ void SettingsIO::Save(const Settings& s) noexcept {
     WriteColor(L"Appearance", L"RamGradCol2", s.ramGradColors[2]);
     WriteColor(L"Appearance", L"RamGradCol3", s.ramGradColors[3]);
 
-    WriteColor(L"Appearance", L"PagesReadColor", s.pagesReadColor);
+    WriteColor(L"Appearance", L"PagesReadColor",    s.pagesReadColor);
+    WriteColor(L"Appearance", L"PagesWrittenColor", s.pagesWrittenColor);
+    WriteInt  (L"Appearance", L"ShowPagesRead",     s.showPagesRead    ? 1 : 0);
+    WriteInt  (L"Appearance", L"ShowPagesWritten",  s.showPagesWritten ? 1 : 0);
     WriteInt  (L"Appearance", L"SmoothGraph",   s.smoothGraph  ? 1 : 0);
 
     WriteInt  (L"Labels", L"ShowLabel",   s.showLabel ? 1 : 0);
@@ -161,4 +176,19 @@ void SettingsIO::Save(const Settings& s) noexcept {
 const wchar_t* SettingsIO::IniPath() noexcept {
     ResolveIniPath();
     return s_iniPath;
+}
+
+bool SettingsIO::SetIniPath(const wchar_t* path) noexcept {
+    if (!path || !path[0]) {
+        s_iniPath[0] = L'\0';
+        return true;
+    }
+    // Absolute means a drive root ("C:\...") or a UNC / device path ("\\...").
+    const bool absolute =
+        (iswalpha(path[0]) && path[1] == L':' && (path[2] == L'\\' || path[2] == L'/')) ||
+        (path[0] == L'\\' && path[1] == L'\\');
+    if (!absolute || wcslen(path) >= MAX_PATH) return false;
+
+    wcscpy_s(s_iniPath, path);
+    return true;
 }

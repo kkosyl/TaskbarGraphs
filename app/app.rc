@@ -52,13 +52,16 @@ BEGIN
     LTEXT           "000 px",               IDC_RAM_WIDTH_STATIC, 199, 162, 40, 10
     LTEXT           "Color:",                -1,   14, 180,  35,  10
     PUSHBUTTON      "000000",               IDC_RAM_COLOR_BTN,     50, 178, 48, 13
-    LTEXT           "Pages/s:",              -1,  104, 180,  48,  10
-    PUSHBUTTON      "000000",               IDC_PF_COLOR_BTN,     154, 178, 48, 13
     AUTOCHECKBOX    "Gradient:",            IDC_RAM_GRADIENT_CHECK, 14, 197, 55, 10
     PUSHBUTTON      "000000",               IDC_RAM_GC0_BTN,       71, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC1_BTN,      122, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC2_BTN,      173, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC3_BTN,      224, 195, 48, 13
+    // Fits in the space the group box already had below the gradient row.
+    AUTOCHECKBOX    "Pages read:",          IDC_PF_READ_CHECK,      14, 215, 62, 10
+    PUSHBUTTON      "000000",               IDC_PF_COLOR_BTN,       78, 213, 48, 13
+    AUTOCHECKBOX    "Pages written:",       IDC_PF_WRITE_CHECK,    140, 215, 66, 10
+    PUSHBUTTON      "000000",               IDC_PF_WRITE_COLOR_BTN, 208, 213, 48, 13
 
     // ── Appearance ────────────────────────────────────────────────────────
     GROUPBOX        "Appearance",            -1,    7, 234, 281,  62

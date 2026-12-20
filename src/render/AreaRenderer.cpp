@@ -13,15 +13,34 @@ void Render::ClearHittable(uint32_t* dst, int stride, int w, int h) noexcept {
             dst[row * stride + col] = kHittable;
 }
 
+// Premultiplied source-over: d = s + d * (1 - sA), per channel including alpha.
+static inline uint32_t BlendOver(uint32_t d, uint32_t s) noexcept {
+    const uint32_t inv = 255u - (s >> 24);
+    if (inv == 0) return s;
+    uint32_t out = 0;
+    for (int shift = 0; shift < 32; shift += 8) {
+        uint32_t sc = (s >> shift) & 0xFFu;
+        uint32_t dc = (d >> shift) & 0xFFu;
+        uint32_t c  = sc + (dc * inv + 127u) / 255u;
+        out |= (c > 255u ? 255u : c) << shift;
+    }
+    return out;
+}
+
 void Render::AreaChart(uint32_t* dst, int stride, int w, int h,
                        const History& hist,
                        uint32_t lineArgb, uint8_t lineAlpha,
                        uint32_t fillArgb, uint8_t fillAlpha,
                        bool gradientEnabled,
                        bool smoothEnabled,
-                       bool clearFirst) noexcept
+                       bool clearFirst,
+                       bool blendOver) noexcept
 {
     if (!dst || w <= 0 || h <= 0) return;
+
+    auto put = [&](int idx, uint32_t premul) {
+        dst[idx] = blendOver ? BlendOver(dst[idx], premul) : premul;
+    };
 
     if (clearFirst)
         ClearHittable(dst, stride, w, h);
@@ -74,7 +93,14 @@ void Render::AreaChart(uint32_t* dst, int stride, int w, int h,
         int fullPixels = fixedH >> 8;
         int frac       = fixedH & 0xFF;
 
-        for (int y = 0; y < fullPixels && y < h; ++y) {
+        // With no fractional row, the line pixel replaces the topmost fill row.
+        // Overwriting makes that free; blending must skip the row, or it would
+        // composite fill and then line onto the same pixel.
+        const bool lineOnFillTop = !(fullPixels < h && frac > 0) &&
+                                   fullPixels > 0 && fullPixels <= h;
+        const int  fillRows = (blendOver && lineOnFillTop) ? fullPixels - 1 : fullPixels;
+
+        for (int y = 0; y < fillRows && y < h; ++y) {
             uint32_t col;
             if (gradientEnabled) {
                 int band = std::min(3, (y * 4) / h);
@@ -82,7 +108,7 @@ void Render::AreaChart(uint32_t* dst, int stride, int w, int h,
             } else {
                 col = fillPremul;
             }
-            dst[(h - 1 - y) * stride + x] = col;
+            put((h - 1 - y) * stride + x, col);
         }
 
         if (fullPixels < h && frac > 0) {
@@ -95,9 +121,9 @@ void Render::AreaChart(uint32_t* dst, int stride, int w, int h,
                 uint8_t b = static_cast<uint8_t>(std::min(255.f, static_cast<float>( fillArgb        & 0xFF) * f));
                 topColor = (static_cast<uint32_t>(r) << 16) | (static_cast<uint32_t>(g) << 8) | static_cast<uint32_t>(b);
             }
-            dst[(h - 1 - fullPixels) * stride + x] = Theme::PremulArgb(topColor, a);
-        } else if (fullPixels > 0 && fullPixels <= h) {
-            dst[(h - fullPixels) * stride + x] = linePremul;
+            put((h - 1 - fullPixels) * stride + x, Theme::PremulArgb(topColor, a));
+        } else if (lineOnFillTop) {
+            put((h - fullPixels) * stride + x, linePremul);
         }
     }
 }

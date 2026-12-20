@@ -22,6 +22,7 @@
 #include "resource.h"
 #include "core/Metrics.h"
 #include "core/History.h"
+#include "core/Paging.h"
 #include "core/Settings.h"
 #include "core/Log.h"
 #include "core/Theme.h"
@@ -38,7 +39,12 @@ static Settings       g_settings;
 static Settings       g_settingsBeforeDialog;   // baseline for live Apply
 static History        g_cpuHistory;
 static History        g_ramHistory;
+// Paging: raw pages/s, plus 0-1 display copies rebuilt per frame against the
+// fixed full scale (see RebuildPagingHistories).
+static ValueHistory   g_pagesReadRaw;
+static ValueHistory   g_pagesWrittenRaw;
 static History        g_pagesReadHistory;
+static History        g_pagesWrittenHistory;
 static LayeredWindow  g_surface;
 static TaskbarTracker g_tracker;
 // Two windows. g_hwnd is a hidden top-level host that owns the timers, receives
@@ -164,6 +170,16 @@ static bool ComputeGraphRect(const TaskbarLayout& lay, RECT& out) noexcept {
 }
 
 // ── Rendering ─────────────────────────────────────────────────────────────────
+// Paging areas are drawn over the RAM area, a bit transparent so it shows through.
+static constexpr float   kPagingFillAlpha  = 0.70f;
+static constexpr uint8_t kPagingLineAlpha  = 220;
+
+// Scale both paging series against the fixed full scale (see Paging::Rescale).
+static void RebuildPagingHistories() noexcept {
+    Paging::Rescale(g_pagesReadRaw,     g_pagesWrittenRaw,
+                    g_pagesReadHistory, g_pagesWrittenHistory);
+}
+
 static void DrawSurface(int dpi, bool stacked) noexcept {
     if (!g_surface.Bits()) return;
 
@@ -171,11 +187,30 @@ static void DrawSurface(int dpi, bool stacked) noexcept {
     const int h = g_surface.Height();
 
     uint8_t fillA   = static_cast<uint8_t>(g_settings.fillAlpha * 255.f + 0.5f);
-    // Pages-read fill uses 60% of the fill alpha so it reads as a background series
-    uint8_t pfFillA = static_cast<uint8_t>(g_settings.fillAlpha * 0.6f * 255.f + 0.5f);
+    uint8_t pfFillA = static_cast<uint8_t>(kPagingFillAlpha * 255.f + 0.5f);
+
+    RebuildPagingHistories();
 
     int cpuW, ramW, totalW;
     GetGraphWidths(dpi, cpuW, ramW, totalW);
+
+    // RAM area first, then the paging series blended over it.
+    auto ramGraph = [&](uint32_t* dst, int regionW, int regionH) {
+        Render::AreaChart(dst, w, regionW, regionH,
+                          g_ramHistory, g_settings.ramColor, 255,
+                          g_settings.ramColor, fillA,
+                          g_settings.ramGradient, g_settings.smoothGraph, true);
+        if (g_settings.showPagesRead)
+            Render::AreaChart(dst, w, regionW, regionH,
+                              g_pagesReadHistory, g_settings.pagesReadColor, kPagingLineAlpha,
+                              g_settings.pagesReadColor, pfFillA,
+                              false, g_settings.smoothGraph, false, true);
+        if (g_settings.showPagesWritten)
+            Render::AreaChart(dst, w, regionW, regionH,
+                              g_pagesWrittenHistory, g_settings.pagesWrittenColor, kPagingLineAlpha,
+                              g_settings.pagesWrittenColor, pfFillA,
+                              false, g_settings.smoothGraph, false, true);
+    };
 
     auto label = [&](uint32_t* dst, int regionW, int regionH,
                      const History& hist, const wchar_t* prefix) {
@@ -211,14 +246,7 @@ static void DrawSurface(int dpi, bool stacked) noexcept {
                           g_settings.cpuGradient, g_settings.smoothGraph, true);
 
         uint32_t* ramBuf = g_surface.Bits() + static_cast<ptrdiff_t>(w) * (cpuH + gap);
-        Render::AreaChart(ramBuf, w, w, ramH,
-                          g_pagesReadHistory, g_settings.pagesReadColor, 255,
-                          g_settings.pagesReadColor, pfFillA,
-                          false, g_settings.smoothGraph, true);
-        Render::AreaChart(ramBuf, w, w, ramH,
-                          g_ramHistory, g_settings.ramColor, 255,
-                          g_settings.ramColor, fillA,
-                          g_settings.ramGradient, g_settings.smoothGraph, false);
+        ramGraph(ramBuf, w, ramH);
 
         label(g_surface.Bits(), w, cpuH, g_cpuHistory, L"CPU");
         label(ramBuf,           w, ramH, g_ramHistory, L"RAM");
@@ -248,14 +276,7 @@ static void DrawSurface(int dpi, bool stacked) noexcept {
                           g_settings.cpuGradient, g_settings.smoothGraph, true);
 
         uint32_t* ramDst = g_surface.Bits() + cpuW + gap;
-        Render::AreaChart(ramDst, w, ramW, h,
-                          g_pagesReadHistory, g_settings.pagesReadColor, 255,
-                          g_settings.pagesReadColor, pfFillA,
-                          false, g_settings.smoothGraph, true);
-        Render::AreaChart(ramDst, w, ramW, h,
-                          g_ramHistory, g_settings.ramColor, 255,
-                          g_settings.ramColor, fillA,
-                          g_settings.ramGradient, g_settings.smoothGraph, false);
+        ramGraph(ramDst, ramW, h);
 
         label(g_surface.Bits(), cpuW, h, g_cpuHistory, L"CPU");
         label(ramDst,           ramW, h, g_ramHistory, L"RAM");
@@ -452,7 +473,10 @@ static void ResizeHistories() noexcept {
         (g_settings.historySeconds * 1000 + intervalMs - 1) / intervalMs);
     g_cpuHistory.Resize(samples);
     g_ramHistory.Resize(samples);
+    g_pagesReadRaw.Resize(samples);
+    g_pagesWrittenRaw.Resize(samples);
     g_pagesReadHistory.Resize(samples);
+    g_pagesWrittenHistory.Resize(samples);
 }
 
 // ── Apply live settings (timer + history size + reposition) ──────────────────
@@ -637,7 +661,8 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
             SystemMetrics m = Metrics::Sample();
             g_cpuHistory.Push(m.cpu);
             g_ramHistory.Push(m.ram);
-            g_pagesReadHistory.Push(m.pagesRead);
+            g_pagesReadRaw.Push(m.pagesReadPerSec);
+            g_pagesWrittenRaw.Push(m.pagesWrittenPerSec);
 
             UpdateGraph(g_tracker.GetLayout());
         } else if (wParam == kTimerSafety) {
