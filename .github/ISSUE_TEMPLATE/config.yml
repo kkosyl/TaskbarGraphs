@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/kkosyl/TaskbarGraphs#troubleshooting
+    about: Common problems and how to turn on detailed logging. Please check it before reporting a bug.

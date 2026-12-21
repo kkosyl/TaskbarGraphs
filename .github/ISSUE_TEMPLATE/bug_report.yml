@@ -1,0 +1,110 @@
+name: Bug report
+description: Something is broken or behaves wrongly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. The more of this you fill in, the faster it can be fixed.
+        Please check the [Troubleshooting](https://github.com/kkosyl/TaskbarGraphs#troubleshooting) section of the README first.
+
+  - type: input
+    id: version
+    attributes:
+      label: TaskbarGraphs version
+      description: Right-click the tray icon and choose **About**.
+      placeholder: "0.9.0"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run `winver` to see the version and build.
+      placeholder: "Windows 11 24H2 (26100.2605)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where does the problem show up?
+      options:
+        - Graphs not showing or in the wrong place
+        - Wrong values (CPU, RAM or paging)
+        - Look of the graphs (colours, labels, layout)
+        - Settings dialog
+        - Tray menu
+        - Startup / Start with Windows
+        - Crash or freeze
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe what you saw.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can make it happen again, list the steps. Leave empty if it happens at random.
+      placeholder: |
+        1. Open Settings
+        2. Switch layout to Stacked
+        3. Click Apply
+        4. ...
+
+  - type: textarea
+    id: taskbar
+    attributes:
+      label: Taskbar and display setup
+      description: Many placement problems depend on these, so please fill in what applies.
+      value: |
+        - Taskbar position: bottom
+        - Taskbar auto-hide: no
+        - Number of monitors:
+        - Display scaling (DPI) of the taskbar's monitor: 100%
+        - Other taskbar tools installed (e.g. ExplorerPatcher, StartAllBack, Windhawk):
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        1. Open `TaskbarGraphs.ini` (next to the `.exe`, or in `%LOCALAPPDATA%\TaskbarGraphs\`).
+        2. Set `LogLevel=4` in the `[Advanced]` section and save.
+        3. Restart TaskbarGraphs and make the problem happen again.
+        4. Drag `TaskbarGraphs.log` (in the same folder as the `.ini`) into this box.
+      placeholder: Drag and drop TaskbarGraphs.log here.
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: A screenshot of the taskbar or dialog often explains the problem best.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this has not been reported yet.
+          required: true
+        - label: I am using the latest release.
+          required: false

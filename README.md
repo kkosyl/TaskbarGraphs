@@ -213,7 +213,8 @@ Contributions are welcome.
 3. Keep the code in the existing style (C++20, Win32 API, no extra runtime dependencies).
 4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
 
-For bugs or feature ideas, please open an issue first.
+For bugs or feature ideas, please [open an issue](https://github.com/kkosyl/TaskbarGraphs/issues/new/choose) first
+and pick the *Bug report* or *Feature request* form.
 
 ### Releasing
 

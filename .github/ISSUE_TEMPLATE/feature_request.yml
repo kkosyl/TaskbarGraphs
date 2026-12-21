@@ -1,0 +1,60 @@
+name: Feature request
+description: Suggest a new feature or an improvement to an existing one.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. TaskbarGraphs aims to stay small, native and dependency-free, so describing
+        the need behind an idea helps find the simplest way to cover it.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - New metric (e.g. GPU, disk, network)
+        - Look and layout of the graphs
+        - Behaviour (sampling, placement, startup)
+        - Settings dialog or tray menu
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to see or do, and what gets in the way today?
+      placeholder: "When a build is running I want to know whether the disk is the bottleneck, but..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work? Mention any settings it would need.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways you have tried or thought about, including other tools.
+
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Mockup or screenshot
+      description: A sketch or a screenshot of something similar elsewhere is very welcome.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this has not been suggested yet.
+          required: true
