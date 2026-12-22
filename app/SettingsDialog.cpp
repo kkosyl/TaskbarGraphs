@@ -26,16 +26,44 @@ static constexpr int     kHistoryCount   = 6;
 
 // ── Color button helpers ──────────────────────────────────────────────────────
 
+// Each color button shows the hex code; the swatch beside it shows the color.
+struct ColorControl { int btn; int swatch; };
+static constexpr ColorControl kColorControls[] = {
+    { IDC_CPU_COLOR_BTN,      IDC_CPU_COLOR_SWATCH      },
+    { IDC_RAM_COLOR_BTN,      IDC_RAM_COLOR_SWATCH      },
+    { IDC_PF_COLOR_BTN,       IDC_PF_COLOR_SWATCH       },
+    { IDC_PF_WRITE_COLOR_BTN, IDC_PF_WRITE_COLOR_SWATCH },
+    { IDC_LABEL_COLOR_BTN,    IDC_LABEL_COLOR_SWATCH    },
+};
+
 static void SetColorBtn(HWND hDlg, int id, uint32_t color) noexcept {
     wchar_t buf[8];
     swprintf_s(buf, L"%06X", color & 0x00FFFFFFu);
     ::SetDlgItemTextW(hDlg, id, buf);
+    for (const ColorControl& c : kColorControls)
+        if (c.btn == id) ::InvalidateRect(::GetDlgItem(hDlg, c.swatch), nullptr, FALSE);
 }
 
 static uint32_t GetColorBtn(HWND hDlg, int id) noexcept {
     wchar_t buf[8]{};
     ::GetDlgItemTextW(hDlg, id, buf, 8);
     return static_cast<uint32_t>(wcstoul(buf, nullptr, 16)) & 0x00FFFFFFu;
+}
+
+// Paints a swatch in its button's current color. Returns false if the control
+// is not one of the swatches.
+static bool DrawColorSwatch(HWND hDlg, const DRAWITEMSTRUCT& dis) noexcept {
+    for (const ColorControl& c : kColorControls) {
+        if (static_cast<UINT>(c.swatch) != dis.CtlID) continue;
+        const uint32_t rgb = GetColorBtn(hDlg, c.btn);
+        ::SetDCBrushColor(dis.hDC, RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF));
+        ::FillRect(dis.hDC, &dis.rcItem, static_cast<HBRUSH>(::GetStockObject(DC_BRUSH)));
+        // Mid-gray outline keeps colors close to the dialog background visible
+        // in both light and dark mode.
+        ::FrameRect(dis.hDC, &dis.rcItem, static_cast<HBRUSH>(::GetStockObject(GRAY_BRUSH)));
+        return true;
+    }
+    return false;
 }
 
 static uint32_t PickColor(HWND hDlg, uint32_t current) noexcept {
@@ -216,6 +244,10 @@ static INT_PTR CALLBACK SettingsDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPAR
     case WM_CTLCOLOREDIT:
     case WM_CTLCOLORLISTBOX:
         if (INT_PTR r = DarkMode::HandleCtlColor(msg, wParam)) return r;
+        break;
+
+    case WM_DRAWITEM:
+        if (DrawColorSwatch(hDlg, *reinterpret_cast<const DRAWITEMSTRUCT*>(lParam))) return TRUE;
         break;
 
     case WM_HSCROLL: {

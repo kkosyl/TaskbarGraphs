@@ -7,6 +7,10 @@ still change between versions.
 
 ## [Unreleased]
 
+### Added
+
+- A colour swatch next to each colour code in the Settings dialog.
+
 ## [0.9.0] - 2026-12-20
 
 First public pre-release. It works day to day on the machines it was developed on, but it has not been tested

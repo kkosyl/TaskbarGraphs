@@ -77,6 +77,7 @@ BEGIN
     LTEXT           "000 px",               IDC_CPU_WIDTH_STATIC, 199,  93, 40, 10
     LTEXT           "Color:",                -1,   14, 111,  35,  10
     PUSHBUTTON      "000000",               IDC_CPU_COLOR_BTN,     50, 109, 48, 13
+    CONTROL         "", IDC_CPU_COLOR_SWATCH, "Static", SS_OWNERDRAW, 101, 109, 13, 13
     AUTOCHECKBOX    "Gradient:",            IDC_CPU_GRADIENT_CHECK, 14, 129, 55, 10
     PUSHBUTTON      "000000",               IDC_CPU_GC0_BTN,       71, 127, 48, 13
     PUSHBUTTON      "000000",               IDC_CPU_GC1_BTN,      122, 127, 48, 13
@@ -90,16 +91,19 @@ BEGIN
     LTEXT           "000 px",               IDC_RAM_WIDTH_STATIC, 199, 162, 40, 10
     LTEXT           "Color:",                -1,   14, 180,  35,  10
     PUSHBUTTON      "000000",               IDC_RAM_COLOR_BTN,     50, 178, 48, 13
+    CONTROL         "", IDC_RAM_COLOR_SWATCH, "Static", SS_OWNERDRAW, 101, 178, 13, 13
     AUTOCHECKBOX    "Gradient:",            IDC_RAM_GRADIENT_CHECK, 14, 197, 55, 10
     PUSHBUTTON      "000000",               IDC_RAM_GC0_BTN,       71, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC1_BTN,      122, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC2_BTN,      173, 195, 48, 13
     PUSHBUTTON      "000000",               IDC_RAM_GC3_BTN,      224, 195, 48, 13
     // Fits in the space the group box already had below the gradient row.
-    AUTOCHECKBOX    "Pages read:",          IDC_PF_READ_CHECK,      14, 215, 62, 10
-    PUSHBUTTON      "000000",               IDC_PF_COLOR_BTN,       78, 213, 48, 13
+    AUTOCHECKBOX    "Pages read:",          IDC_PF_READ_CHECK,      14, 215, 56, 10
+    PUSHBUTTON      "000000",               IDC_PF_COLOR_BTN,       72, 213, 48, 13
+    CONTROL         "", IDC_PF_COLOR_SWATCH, "Static", SS_OWNERDRAW, 123, 213, 13, 13
     AUTOCHECKBOX    "Pages written:",       IDC_PF_WRITE_CHECK,    140, 215, 66, 10
     PUSHBUTTON      "000000",               IDC_PF_WRITE_COLOR_BTN, 208, 213, 48, 13
+    CONTROL         "", IDC_PF_WRITE_COLOR_SWATCH, "Static", SS_OWNERDRAW, 259, 213, 13, 13
 
     // ── Appearance ────────────────────────────────────────────────────────
     GROUPBOX        "Appearance",            -1,    7, 234, 281,  62
@@ -121,6 +125,7 @@ BEGIN
     COMBOBOX        IDC_LABEL_POS_COMBO,    202, 314, 78,  80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Color:",                -1,   14, 334,  35,  10
     PUSHBUTTON      "FFFFFF",               IDC_LABEL_COLOR_BTN,    50, 332, 48, 13
+    CONTROL         "", IDC_LABEL_COLOR_SWATCH, "Static", SS_OWNERDRAW, 101, 332, 13, 13
 
     // ── Taskbar ───────────────────────────────────────────────────────────
     GROUPBOX        "Taskbar",               -1,    7, 358, 281,  30
