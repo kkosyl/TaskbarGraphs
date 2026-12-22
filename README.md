@@ -213,7 +213,8 @@ Contributions are welcome.
 2. Build and test it locally on Windows 10 or 11.
 3. Keep the code in the existing style (C++20, Win32 API, no extra runtime dependencies).
 4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
-   GitHub then builds the app, runs the unit tests and shows a test summary on the workflow run page.
+   GitHub then builds the app, runs the unit tests and posts the results as a comment on the pull
+   request. Pull requests from forks show them on the workflow run page instead.
    The *Build and test* check has to pass before the pull request can be merged.
 
 For bugs or feature ideas, please [open an issue](https://github.com/kkosyl/TaskbarGraphs/issues/new/choose) first
