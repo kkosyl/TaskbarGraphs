@@ -7,6 +7,12 @@ still change between versions.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
+### Added
+
+- A colour swatch next to each colour code in the Settings dialog.
+
 ## [0.9.0] - 2026-12-20
 
 First public pre-release. It works day to day on the machines it was developed on, but it has not been tested
@@ -33,5 +39,6 @@ widely yet, so please [report problems](https://github.com/kkosyl/TaskbarGraphs/
 - Version information in the exe's file properties and the About box.
 - Unit tests (doctest) for the history buffers, colour helpers, graph renderer, paging scale and settings file.
 
-[Unreleased]: https://github.com/kkosyl/TaskbarGraphs/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/kkosyl/TaskbarGraphs/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/kkosyl/TaskbarGraphs/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/kkosyl/TaskbarGraphs/releases/tag/v0.9.0

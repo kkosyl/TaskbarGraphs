@@ -1,4 +1,5 @@
-# Builds and tests every push and pull request. Pushing a tag v<version> (matching
+# Builds and tests every push to main and every pull request, and comments the
+# test results on the pull request. Pushing a tag v<version> (matching
 # the version in CMakeLists.txt) also packages the zip and opens a draft GitHub
 # release with the notes from CHANGELOG.md; review it and press Publish.
 name: Build
@@ -15,6 +16,8 @@ permissions:
 
 jobs:
   build:
+    # Branch rules refer to this check by name; update them if you rename it.
+    name: Build and test
     runs-on: windows-latest
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -29,7 +32,19 @@ jobs:
         run: cmake --build build --config Release --parallel
 
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --output-junit test-results.xml
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./.github/scripts/Write-TestSummary.ps1 -ResultsPath build/test-results.xml -OutFile test-summary.md
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: test-summary
+          path: test-summary.md
+          if-no-files-found: error
 
       - name: Package
         id: package
@@ -60,6 +75,34 @@ jobs:
             dist/${{ steps.package.outputs.name }}.zip
             dist/${{ steps.package.outputs.name }}.zip.sha256
           if-no-files-found: error
+
+  # Separate from the build so that code from a pull request never runs with a
+  # token that can write. Pull requests from forks only get a read-only token, so
+  # they have no comment; their summary is still on the workflow run page.
+  comment:
+    name: Comment test results
+    needs: build
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-summary
+
+      - name: Add or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\nCommit %s · [full run](%s)\n' "$SHA" "$RUN_URL" >> test-summary.md
+          gh pr comment "$PR" --body-file test-summary.md --edit-last --create-if-none
 
   release:
     needs: build

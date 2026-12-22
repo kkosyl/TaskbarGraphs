@@ -208,10 +208,14 @@ CHANGELOG.md        Changes in each release
 
 Contributions are welcome.
 
-1. Fork the repository and create a branch for your change.
+1. Fork the repository and create a branch for your change: `feat/<short_description>` for a new feature,
+   `bug/<short_description>` for a bug fix.
 2. Build and test it locally on Windows 10 or 11.
 3. Keep the code in the existing style (C++20, Win32 API, no extra runtime dependencies).
 4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
+   GitHub then builds the app, runs the unit tests and posts the results as a comment on the pull
+   request. Pull requests from forks show them on the workflow run page instead.
+   The *Build and test* check has to pass before the pull request can be merged.
 
 For bugs or feature ideas, please [open an issue](https://github.com/kkosyl/TaskbarGraphs/issues/new/choose) first
 and pick the *Bug report* or *Feature request* form.
@@ -220,8 +224,8 @@ and pick the *Bug report* or *Feature request* form.
 
 1. Set the new version in the `project()` call in `CMakeLists.txt`, and move the `[Unreleased]` entries in
    [CHANGELOG.md](CHANGELOG.md) under a heading for that version.
-2. Commit, then tag the commit `v<version>` and push the branch and the tag, for example
-   `git tag v0.9.1` and `git push origin main v0.9.1`.
+2. Merge that change into `main` through a pull request; `main` does not accept direct pushes. Then update your local
+   `main`, tag it `v<version>` and push the tag, for example `git tag v0.9.1` and `git push origin v0.9.1`.
 3. The *Build* workflow builds and tests the tag, checks that it matches the version in `CMakeLists.txt`, and opens a
    **draft** GitHub release with `TaskbarGraphs-<version>-x64.zip`, its SHA-256 checksum and the changelog notes.
    0.x versions are marked as pre-releases. Review the draft and press **Publish release**.

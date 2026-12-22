@@ -5,7 +5,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # The one place the version is set: it feeds the exe's version resource and the
 # About box through the generated version.h. Release tags are v<this version>.
-project(TaskbarGraphs VERSION 0.9.0 LANGUAGES CXX)
+project(TaskbarGraphs VERSION 0.10.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

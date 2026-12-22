@@ -13,6 +13,7 @@
 #define IDC_CPU_WIDTH_SLIDER    213
 #define IDC_CPU_WIDTH_STATIC    214
 #define IDC_CPU_COLOR_BTN       217
+#define IDC_CPU_COLOR_SWATCH    241
 #define IDC_CPU_GRADIENT_CHECK  218
 #define IDC_CPU_GC0_BTN         219
 #define IDC_CPU_GC1_BTN         220
@@ -23,7 +24,9 @@
 #define IDC_RAM_WIDTH_SLIDER    215
 #define IDC_RAM_WIDTH_STATIC    216
 #define IDC_RAM_COLOR_BTN       223
+#define IDC_RAM_COLOR_SWATCH    242
 #define IDC_PF_COLOR_BTN        224
+#define IDC_PF_COLOR_SWATCH     243
 #define IDC_RAM_GRADIENT_CHECK  225
 #define IDC_RAM_GC0_BTN         226
 #define IDC_RAM_GC1_BTN         227
@@ -32,6 +35,7 @@
 #define IDC_PF_READ_CHECK       238
 #define IDC_PF_WRITE_CHECK      239
 #define IDC_PF_WRITE_COLOR_BTN  240
+#define IDC_PF_WRITE_COLOR_SWATCH 244
 
 // ── Appearance group ──────────────────────────────────────────────────────────────────────────────
 #define IDC_FILL_ALPHA_SLIDER   230
@@ -45,6 +49,7 @@
 #define IDC_LABEL_FONTSIZE_EDIT 233
 #define IDC_LABEL_POS_COMBO     234
 #define IDC_LABEL_COLOR_BTN     235
+#define IDC_LABEL_COLOR_SWATCH  245
 
 // ── Taskbar group ─────────────────────────────────────────────────────────────────────────────────
 #define IDC_OFFSET_R_EDIT       206
