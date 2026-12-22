@@ -208,10 +208,12 @@ CHANGELOG.md        Changes in each release
 
 Contributions are welcome.
 
-1. Fork the repository and create a branch for your change.
+1. Fork the repository and create a branch for your change: `feat/<short_description>` for a new feature,
+   `bug/<short_description>` for a bug fix.
 2. Build and test it locally on Windows 10 or 11.
 3. Keep the code in the existing style (C++20, Win32 API, no extra runtime dependencies).
 4. Open a pull request that describes what changed and why. Screenshots help for visual changes.
+   GitHub then builds the app, runs the unit tests and shows a test summary on the workflow run page.
 
 For bugs or feature ideas, please [open an issue](https://github.com/kkosyl/TaskbarGraphs/issues/new/choose) first
 and pick the *Bug report* or *Feature request* form.

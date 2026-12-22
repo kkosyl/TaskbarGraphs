@@ -15,6 +15,8 @@ permissions:
 
 jobs:
   build:
+    # Branch rules refer to this check by name; update them if you rename it.
+    name: Build and test
     runs-on: windows-latest
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -29,7 +31,12 @@ jobs:
         run: cmake --build build --config Release --parallel
 
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --output-junit test-results.xml
+
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./.github/scripts/Write-TestSummary.ps1 -ResultsPath build/test-results.xml
 
       - name: Package
         id: package
